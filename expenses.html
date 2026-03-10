@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060d1a">
+<title>Айдаркен — Личный помощник</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060d1a;--surface:#0d1829;--surface2:#132035;--surface3:#1a2a42;
+  --gold:#d4a843;--gold2:#f0c96a;--accent:#ff6b35;--green:#22c55e;
+  --text:#e8f0fe;--text2:#7a92b0;--border:rgba(212,168,67,0.12);
+  --border2:rgba(255,107,53,0.12);--danger:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;min-height:100vh;padding-bottom:88px;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:-120px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(212,168,67,0.07) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+.header{position:sticky;top:0;z-index:100;background:rgba(6,13,26,0.95);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:16px 20px 12px;}
+.hrow{display:flex;align-items:center;justify-content:space-between;}
+.app-logo{display:flex;align-items:center;gap:10px;}
+.app-logo-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#b8860b,var(--gold2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 12px rgba(212,168,67,0.35);}
+.app-title{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:800;background:linear-gradient(90deg,var(--gold2),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hdate{font-size:11px;color:var(--text2);background:var(--surface2);padding:5px 12px;border-radius:20px;border:1px solid var(--border);}
+
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;min-width:54px;padding:10px 3px;text-align:center;font-size:9px;font-weight:600;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.tab .ti{font-size:16px;display:block;margin-bottom:2px;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+.page{display:none;padding:16px;position:relative;z-index:1;}
+.page.active{display:block;}
+
+.stitle{font-family:'Unbounded',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;color:var(--text2);text-transform:uppercase;margin:20px 0 12px;display:flex;align-items:center;gap:8px;}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── QURAN ── */
+.quran-card{background:linear-gradient(135deg,#0a1a0f,#0d2218,#091420);border:1px solid rgba(34,197,94,0.2);border-radius:20px;padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden;}
+.quran-card::before{content:'☪️';position:absolute;right:16px;top:14px;font-size:40px;opacity:0.12;}
+.islam-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+.ql{color:rgba(34,197,94,0.7);}.hl{color:rgba(212,168,67,0.7);}
+.quran-arabic{font-size:22px;text-align:right;line-height:1.8;color:#e8ffe8;margin-bottom:10px;direction:rtl;}
+.quran-trans{font-size:13px;color:rgba(232,255,232,0.75);line-height:1.6;font-style:italic;margin-bottom:6px;}
+.quran-ref{font-size:11px;color:rgba(34,197,94,0.6);font-weight:600;}
+.quran-nav{display:flex;gap:8px;margin-top:12px;}
+.quran-nav-btn{flex:1;padding:8px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:10px;color:rgba(34,197,94,0.7);font-size:12px;cursor:pointer;text-align:center;font-family:'Manrope',sans-serif;}
+.quran-nav-btn:active{background:rgba(34,197,94,0.15);}
+
+/* ── HADITH ── */
+.hadith-card{background:linear-gradient(135deg,#14100a,#1e1508);border:1px solid rgba(212,168,67,0.2);border-radius:20px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden;}
+.hadith-card::before{content:'"';position:absolute;left:14px;top:8px;font-size:60px;color:rgba(212,168,67,0.1);font-family:serif;line-height:1;}
+.hadith-text{font-size:14px;line-height:1.7;color:#fff8e8;margin-bottom:8px;padding-left:4px;}
+.hadith-source{font-size:11px;color:rgba(212,168,67,0.5);font-weight:600;}
+.hadith-nav{display:flex;gap:8px;margin-top:12px;}
+.hadith-nav-btn{flex:1;padding:8px;background:rgba(212,168,67,0.08);border:1px solid rgba(212,168,67,0.2);border-radius:10px;color:rgba(212,168,67,0.7);font-size:12px;cursor:pointer;text-align:center;font-family:'Manrope',sans-serif;}
+.hadith-nav-btn:active{background:rgba(212,168,67,0.15);}
+
+/* ── ZIKR ── */
+.zikr-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.zikr-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 12px;text-align:center;cursor:pointer;transition:all 0.15s;user-select:none;position:relative;overflow:hidden;}
+.zikr-card:active{transform:scale(0.93);}
+.zikr-card.done{border-color:rgba(34,197,94,0.4);background:rgba(34,197,94,0.06);}
+.zikr-arabic{font-size:16px;line-height:1.6;color:var(--gold2);margin-bottom:6px;direction:rtl;}
+.zikr-name{font-size:11px;color:var(--text2);margin-bottom:8px;font-weight:600;}
+.zikr-counter{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:800;color:var(--gold);}
+.zikr-target{font-size:10px;color:var(--text2);margin-top:2px;}
+.zikr-progress{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--green));transition:width 0.3s;}
+.zikr-reset{font-size:10px;color:var(--text2);margin-top:6px;cursor:pointer;text-decoration:underline;}
+
+/* ── TASBIH ── */
+.tasbih-wrap{text-align:center;padding:8px 0;}
+.zikr-select-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+.zikr-sel-btn{padding:7px 13px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);font-size:12px;color:var(--text2);cursor:pointer;transition:all 0.2s;font-family:'Manrope',sans-serif;}
+.zikr-sel-btn.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,0.08);}
+.tasbih-arabic{font-size:20px;color:var(--gold);direction:rtl;margin-bottom:4px;}
+.tasbih-zikr-name{font-size:15px;color:var(--gold2);margin-bottom:16px;font-weight:600;}
+.tasbih-btn{width:180px;height:180px;border-radius:50%;background:linear-gradient(135deg,#1a2a0a,#2a3d10);border:3px solid rgba(34,197,94,0.3);display:inline-flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:all 0.1s;box-shadow:0 8px 32px rgba(34,197,94,0.15);margin:0 auto 16px;}
+.tasbih-btn:active{transform:scale(0.92);}
+.tasbih-num{font-family:'Unbounded',sans-serif;font-size:52px;font-weight:800;color:var(--green);line-height:1;}
+.tasbih-sub{font-size:12px;color:rgba(34,197,94,0.6);margin-top:4px;}
+.tasbih-controls{display:flex;gap:12px;justify-content:center;}
+.tasbih-ctrl{padding:10px 24px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:13px;font-family:'Manrope',sans-serif;font-weight:600;cursor:pointer;}
+.tasbih-ctrl:active{transform:scale(0.95);}
+
+/* ── ЦЕЛИ ── */
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:12px;position:relative;}
+.goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.goal-name{font-size:14px;font-weight:700;}
+.goal-emoji{font-size:22px;}
+.goal-amounts{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.goal-saved{font-family:'Unbounded',sans-serif;font-size:18px;color:var(--green);}
+.goal-target-txt{font-size:12px;color:var(--text2);}
+.goal-bar-track{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:6px;}
+.goal-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--gold));transition:width 0.6s;}
+.goal-pct{font-size:11px;color:var(--text2);}
+.goal-del{position:absolute;right:12px;top:12px;width:22px;height:22px;background:var(--danger);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:10px;color:#fff;cursor:pointer;border:2px solid var(--bg);}
+.goal-card:hover .goal-del,.goal-card.show-del .goal-del{display:flex;}
+.goal-add-btn{background:rgba(34,197,94,0.1);border:1px dashed rgba(34,197,94,0.3);border-radius:14px;padding:10px;font-size:13px;color:rgba(34,197,94,0.7);cursor:pointer;text-align:center;margin-bottom:12px;transition:all 0.2s;}
+.goal-add-btn:active{background:rgba(34,197,94,0.18);}
+.goal-deposit-btn{background:rgba(212,168,67,0.1);border:1px solid rgba(212,168,67,0.25);border-radius:10px;padding:7px 14px;font-size:12px;color:var(--gold);cursor:pointer;font-family:'Manrope',sans-serif;font-weight:600;margin-top:6px;}
+.goal-deposit-btn:active{background:rgba(212,168,67,0.2);}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:none;align-items:flex-end;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 20px 36px;width:100%;animation:slideUp 0.3s ease;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal-title{font-family:'Unbounded',sans-serif;font-size:13px;margin-bottom:20px;color:var(--gold2);}
+.modal-close{float:right;font-size:20px;cursor:pointer;color:var(--text2);background:none;border:none;}
+
+/* ── EXPENSE ── */
+.total-hero{background:linear-gradient(135deg,#0e0a1e,#180f2e);border:1px solid rgba(255,107,53,0.2);border-radius:20px;padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden;}
+.total-hero::before{content:'💸';position:absolute;right:18px;top:16px;font-size:44px;opacity:0.12;}
+.hero-label{font-size:10px;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.hero-amount{font-family:'Unbounded',sans-serif;font-size:34px;font-weight:800;color:var(--accent);line-height:1;}
+.hero-sub{font-size:12px;color:var(--text2);margin-top:6px;}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-mini{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:14px 10px;text-align:center;}
+.stat-mini .si{font-size:20px;margin-bottom:4px;}
+.stat-mini .sv{font-family:'Unbounded',sans-serif;font-size:13px;color:var(--accent);}
+.stat-mini .sl{font-size:10px;color:var(--text2);margin-top:2px;}
+
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.quick-cat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.quick-cat:active{transform:scale(0.94);}
+.quick-cat.selected{border-color:var(--accent);background:rgba(255,107,53,0.1);}
+.qc-icon{font-size:22px;margin-bottom:3px;}
+.qc-name{font-size:11px;color:var(--text2);font-weight:500;}
+
+.form-group{margin-bottom:13px;}
+.form-label{font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;display:block;}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;color:var(--text);font-size:16px;font-family:'Manrope',sans-serif;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--text2);}
+.amount-wrap{position:relative;}
+.amount-wrap .cur{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:'Unbounded',sans-serif;font-size:13px;color:var(--text2);}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.preset-btn{padding:8px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;font-size:13px;color:var(--text2);cursor:pointer;font-family:'Manrope',sans-serif;}
+.preset-btn:active{border-color:var(--accent);color:var(--accent);}
+.btn-add{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),#cc4410);border:none;border-radius:16px;color:#fff;font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.5px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,53,0.3);}
+.btn-add:active{transform:scale(0.97);}
+.btn-green{width:100%;padding:16px;background:linear-gradient(135deg,var(--green),#16a34a);border:none;border-radius:16px;color:#fff;font-family:'Unbounded',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-green:active{transform:scale(0.97);}
+
+.tx{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:13px 14px;margin-bottom:10px;position:relative;}
+.tx-ico{width:42px;height:42px;border-radius:13px;background:rgba(255,107,53,0.1);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-cat{font-size:13px;font-weight:600;}
+.tx-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.tx-amt{font-family:'Unbounded',sans-serif;font-size:14px;color:var(--accent);flex-shrink:0;}
+.tx-del{position:absolute;right:-4px;top:-4px;width:22px;height:22px;background:var(--danger);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:10px;color:#fff;cursor:pointer;border:2px solid var(--bg);z-index:5;}
+.tx.show-del .tx-del{display:flex;}
+
+.cat-bar-item{margin-bottom:13px;}
+.cat-bar-row{display:flex;justify-content:space-between;margin-bottom:5px;}
+.cat-bar-name{font-size:13px;display:flex;align-items:center;gap:6px;}
+.cat-bar-val{font-family:'Unbounded',sans-serif;font-size:12px;color:var(--accent);}
+.cat-bar-track{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.cat-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width 0.5s;}
+
+.period-sw{display:flex;background:var(--surface2);border-radius:14px;padding:4px;margin-bottom:16px;}
+.psw-tab{flex:1;padding:10px;text-align:center;border-radius:11px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);transition:all 0.2s;}
+.psw-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,0.4);}
+
+.form-select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 16px;color:var(--text);font-size:14px;font-family:'Manrope',sans-serif;outline:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%237a92b0' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;margin-bottom:12px;}
+.form-select option{background:#0d1829;}
+.scroll-list{max-height:440px;overflow-y:auto;scrollbar-width:thin;}
+
+.backup-card{background:linear-gradient(135deg,rgba(212,168,67,0.06),rgba(255,107,53,0.04));border:1px solid rgba(212,168,67,0.18);border-radius:18px;padding:16px;margin-bottom:16px;}
+.backup-title{font-family:'Unbounded',sans-serif;font-size:10px;color:var(--gold);margin-bottom:12px;letter-spacing:1px;}
+.backup-btns{display:flex;gap:10px;}
+.btn-backup{flex:1;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:13px;font-family:'Manrope',sans-serif;font-weight:600;cursor:pointer;text-align:center;}
+.btn-backup:active{border-color:var(--gold);color:var(--gold);}
+.backup-hint{font-size:11px;color:var(--text2);margin-top:10px;line-height:1.6;}
+
+.empty{text-align:center;padding:36px 20px;color:var(--text2);}
+.empty .ei{font-size:48px;margin-bottom:10px;opacity:0.4;}
+.empty p{font-size:13px;}
+
+.toast{position:fixed;bottom:94px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:11px 20px;font-size:13px;opacity:0;transition:all 0.3s;z-index:999;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.5);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:var(--green);color:var(--green);}
+.toast.err{border-color:var(--danger);color:var(--danger);}
+.toast.gold{border-color:var(--gold);color:var(--gold2);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="hrow">
+    <div class="app-logo">
+      <div class="app-logo-icon">🌙</div>
+      <span class="app-title">АЙДАРКЕН</span>
+    </div>
+    <div class="hdate" id="hdate"></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-page="islam" onclick="showPage('islam')"><span class="ti">🌙</span>Ислам</div>
+  <div class="tab" data-page="zikr" onclick="showPage('zikr')"><span class="ti">📿</span>Зикр</div>
+  <div class="tab" data-page="goals" onclick="showPage('goals')"><span class="ti">🎯</span>Цели</div>
+  <div class="tab" data-page="home" onclick="showPage('home')"><span class="ti">💰</span>Расходы</div>
+  <div class="tab" data-page="add" onclick="showPage('add')"><span class="ti">➕</span>Добавить</div>
+  <div class="tab" data-page="stats" onclick="showPage('stats')"><span class="ti">📊</span>Статы</div>
+  <div class="tab" data-page="history" onclick="showPage('history')"><span class="ti">📋</span>История</div>
+</div>
+
+<!-- ══ ИСЛАМ ══ -->
+<div class="page active" id="page-islam">
+  <div class="quran-card">
+    <div class="islam-label ql">📖 Аят дня</div>
+    <div class="quran-arabic" id="quran-arabic"></div>
+    <div class="quran-trans" id="quran-trans"></div>
+    <div class="quran-ref" id="quran-ref"></div>
+    <div class="quran-nav">
+      <div class="quran-nav-btn" onclick="prevAyah()">‹ Предыдущий</div>
+      <div class="quran-nav-btn" onclick="nextAyah()">Следующий ›</div>
+    </div>
+  </div>
+  <div class="hadith-card">
+    <div class="islam-label hl">💬 Хадис дня</div>
+    <div class="hadith-text" id="hadith-text"></div>
+    <div class="hadith-source" id="hadith-source"></div>
+    <div class="hadith-nav">
+      <div class="hadith-nav-btn" onclick="prevHadith()">‹ Предыдущий</div>
+      <div class="hadith-nav-btn" onclick="nextHadith()">Следующий ›</div>
+    </div>
+  </div>
+  <div class="stitle">Утренние азкары</div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px;">
+    <div style="font-size:18px;color:var(--gold2);direction:rtl;text-align:right;margin-bottom:6px;">أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div>
+    <div style="font-size:12px;color:var(--gold);margin-bottom:12px;">Аузу билляхи минаш-шайтанир-раджим</div>
+    <div style="font-size:18px;color:var(--gold2);direction:rtl;text-align:right;margin-bottom:6px;">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</div>
+    <div style="font-size:12px;color:var(--gold);margin-bottom:10px;">Бисмилляхир-рахманир-рахим</div>
+    <div style="font-size:12px;color:var(--text2);">Читай каждое утро — защита и баракат на весь день ин ша Аллах 🤲</div>
+  </div>
+  <div class="stitle">Дуа на каждый день</div>
+  <div id="duas-list"></div>
+</div>
+
+<!-- ══ ЗИКР ══ -->
+<div class="page" id="page-zikr">
+  <div class="stitle">Тасбих — счётчик</div>
+  <div class="tasbih-wrap">
+    <div class="zikr-select-row" id="tasbihSelect"></div>
+    <div class="tasbih-arabic" id="tasbih-arabic"></div>
+    <div class="tasbih-zikr-name" id="tasbih-name"></div>
+    <div class="tasbih-btn" onclick="tapTasbih()">
+      <div class="tasbih-num" id="tasbih-num">0</div>
+      <div class="tasbih-sub">нажми</div>
+    </div>
+    <div class="tasbih-controls">
+      <button class="tasbih-ctrl" onclick="undoTasbih()">↩ Отмена</button>
+      <button class="tasbih-ctrl" onclick="resetTasbih()">🔄 Сброс</button>
+    </div>
+  </div>
+  <div class="stitle">Счётчики зикров</div>
+  <div class="zikr-grid" id="zikrGrid"></div>
+</div>
+
+<!-- ══ ЦЕЛИ ══ -->
+<div class="page" id="page-goals">
+  <div class="goal-add-btn" onclick="openGoalModal()">＋ Добавить новую цель</div>
+  <div id="goalsList"></div>
+
+  <div id="depositModal" class="modal-overlay" onclick="if(event.target===this)closeDepositModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closeDepositModal()">✕</button>
+      <div class="modal-title">💰 Пополнить накопление</div>
+      <div class="form-group">
+        <label class="form-label">Сумма пополнения</label>
+        <div class="amount-wrap">
+          <input type="number" class="form-input" id="depositAmt" placeholder="0" inputmode="decimal" style="padding-right:44px;">
+          <span class="cur">с</span>
+        </div>
+      </div>
+      <div class="preset-row">
+        <div class="preset-btn" onclick="document.getElementById('depositAmt').value=500">500</div>
+        <div class="preset-btn" onclick="document.getElementById('depositAmt').value=1000">1 000</div>
+        <div class="preset-btn" onclick="document.getElementById('depositAmt').value=5000">5 000</div>
+        <div class="preset-btn" onclick="document.getElementById('depositAmt').value=10000">10 000</div>
+      </div>
+      <button class="btn-green" onclick="confirmDeposit()">✅ Пополнить</button>
+    </div>
+  </div>
+
+  <div id="goalModal" class="modal-overlay" onclick="if(event.target===this)closeGoalModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closeGoalModal()">✕</button>
+      <div class="modal-title">🎯 Новая цель накопления</div>
+      <div class="form-group">
+        <label class="form-label">Название цели</label>
+        <input type="text" class="form-input" id="goalName" placeholder="Например: Новый телефон">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Целевая сумма</label>
+        <div class="amount-wrap">
+          <input type="number" class="form-input" id="goalTarget" placeholder="0" inputmode="decimal" style="padding-right:44px;">
+          <span class="cur">с</span>
+        </div>
+      </div>
+      <div class="stitle" style="margin-top:8px;">Иконка</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;" id="emojiPicker"></div>
+      <button class="btn-green" onclick="addGoal()">✅ Создать цель</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ РАСХОДЫ ══ -->
+<div class="page" id="page-home">
+  <div class="total-hero">
+    <div class="hero-label">Потрачено сегодня</div>
+    <div class="hero-amount" id="home-today">0 с</div>
+    <div class="hero-sub" id="home-sub"></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-mini"><div class="si">📅</div><div class="sv" id="home-week">0</div><div class="sl">Неделя</div></div>
+    <div class="stat-mini"><div class="si">🗓️</div><div class="sv" id="home-month">0</div><div class="sl">Месяц</div></div>
+    <div class="stat-mini"><div class="si">📈</div><div class="sv" id="home-avg">0</div><div class="sl">День (сред)</div></div>
+  </div>
+  <div class="stitle">Последние траты</div>
+  <div id="home-recent"></div>
+</div>
+
+<!-- ══ ДОБАВИТЬ ══ -->
+<div class="page" id="page-add">
+  <div class="stitle">Категория</div>
+  <div class="quick-grid" id="catGrid"></div>
+  <div class="form-group">
+    <label class="form-label">Сумма</label>
+    <div class="amount-wrap">
+      <input type="number" class="form-input" id="amount" placeholder="0" inputmode="decimal" style="padding-right:44px;">
+      <span class="cur">с</span>
+    </div>
+  </div>
+  <div class="stitle">Быстрые суммы</div>
+  <div class="preset-row">
+    <div class="preset-btn" onclick="setAmt(50)">50</div>
+    <div class="preset-btn" onclick="setAmt(100)">100</div>
+    <div class="preset-btn" onclick="setAmt(200)">200</div>
+    <div class="preset-btn" onclick="setAmt(500)">500</div>
+    <div class="preset-btn" onclick="setAmt(1000)">1 000</div>
+    <div class="preset-btn" onclick="setAmt(2000)">2 000</div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Дата</label>
+    <input type="date" class="form-input" id="txDate">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Примечание</label>
+    <input type="text" class="form-input" id="txNote" placeholder="Что купил?">
+  </div>
+  <button class="btn-add" onclick="addTx()">💾 ЗАПИСАТЬ РАСХОД</button>
+</div>
+
+<!-- ══ СТАТЫ ══ -->
+<div class="page" id="page-stats">
+  <div class="period-sw">
+    <div class="psw-tab active" id="st-week" onclick="switchStats('week')">Неделя</div>
+    <div class="psw-tab" id="st-month" onclick="switchStats('month')">Месяц</div>
+    <div class="psw-tab" id="st-all" onclick="switchStats('all')">Всё время</div>
+  </div>
+  <div class="total-hero" style="padding:18px 20px;">
+    <div class="hero-label" id="stats-label">За неделю</div>
+    <div class="hero-amount" id="stats-total">0 с</div>
+    <div class="hero-sub" id="stats-count"></div>
+  </div>
+  <div class="stitle">По категориям</div>
+  <div id="stats-cats"></div>
+  <div class="stitle">Топ траты</div>
+  <div id="stats-top"></div>
+</div>
+
+<!-- ══ ИСТОРИЯ ══ -->
+<div class="page" id="page-history">
+  <div class="backup-card">
+    <div class="backup-title">💾 РЕЗЕРВНАЯ КОПИЯ</div>
+    <div class="backup-btns">
+      <button class="btn-backup" onclick="exportData()">⬇️ Скачать</button>
+      <label for="importFile" style="flex:1;">
+        <div class="btn-backup">⬆️ Загрузить</div>
+        <input type="file" id="importFile" accept=".html,.json" style="display:none;" onchange="importData(event)">
+      </label>
+    </div>
+    <div class="backup-hint">💡 Скачивай раз в неделю — данные сохранятся внутри файла<br>📱 iPhone: Скачать → Поделиться (□↑) → Сохранить в Файлы</div>
+  </div>
+  <select class="form-select" id="histCat" onchange="renderHistory()"></select>
+  <select class="form-select" id="histMonth" onchange="renderHistory()"></select>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:12px;color:var(--text2);">Итого:</span>
+    <span style="font-family:'Unbounded';font-size:14px;color:var(--accent);" id="hist-total">0 с</span>
+  </div>
+  <div class="scroll-list" id="histList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════
+// ИСЛАМСКИЕ ДАННЫЕ
+// ══════════════════════════════
+const AYAHS=[
+  {ar:'إِنَّ مَعَ الْعُسْرِ يُسْرًا',tr:'Воистину, вместе с трудностью приходит облегчение.',ref:'Аль-Инширах 94:6'},
+  {ar:'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا',tr:'Кто боится Аллаха, тому Он укажет выход.',ref:'Ат-Талак 65:2'},
+  {ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',tr:'Нам достаточно Аллаха — Он наилучший Покровитель.',ref:'Аль Имран 3:173'},
+  {ar:'وَبَشِّرِ الصَّابِرِينَ',tr:'Обрадуй же терпеливых.',ref:'Аль-Бакара 2:155'},
+  {ar:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ',tr:'Аллах — нет божества, кроме Него, Живого, Вечно Сущего.',ref:'Аль-Бакара 2:255 — Аятуль-Курси'},
+  {ar:'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',tr:'Воистину, Аллах — с терпеливыми.',ref:'Аль-Бакара 2:153'},
+  {ar:'وَقُل رَّبِّ زِدْنِي عِلْمًا',tr:'Скажи: Господь мой, прибавь мне знания.',ref:'Та-Ха 20:114'},
+  {ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً',tr:'Господь наш, дай нам благо в этом мире и в жизни будущей.',ref:'Аль-Бакара 2:201'},
+  {ar:'وَلَا تَيْأَسُوا مِن رَّوْحِ اللَّهِ',tr:'Не отчаивайтесь в милости Аллаха.',ref:'Юсуф 12:87'},
+  {ar:'وَاللَّهُ يَرْزُقُ مَن يَشَاءُ بِغَيْرِ حِسَابٍ',tr:'Аллах дарует пропитание, кому пожелает, без счёта.',ref:'Аль-Бакара 2:212'},
+  {ar:'تَوَكَّلْ عَلَى اللَّهِ إِنَّ اللَّهَ يُحِبُّ الْمُتَوَكِّلِينَ',tr:'Уповай на Аллаха — Он любит уповающих.',ref:'Аль Имран 3:159'},
+  {ar:'وَمَا بِكُم مِّن نِّعْمَةٍ فَمِنَ اللَّهِ',tr:'Любое благо, что у вас есть — от Аллаха.',ref:'Ан-Нахль 16:53'},
+  {ar:'ادْعُونِي أَسْتَجِبْ لَكُمْ',tr:'Взывайте ко Мне, и Я отвечу вам.',ref:'Гафир 40:60'},
+  {ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',tr:'Поистине, с каждой трудностью — облегчение.',ref:'Аль-Инширах 94:5'},
+  {ar:'وَعَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ',tr:'Быть может, вам не нравится то, что является для вас благом.',ref:'Аль-Бакара 2:216'},
+  {ar:'يُرِيدُ اللَّهُ بِكُمُ الْيُسْرَ وَلَا يُرِيدُ بِكُمُ الْعُسْرَ',tr:'Аллах желает вам облегчения, а не затруднения.',ref:'Аль-Бакара 2:185'},
+  {ar:'وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ',tr:'Он с вами, где бы вы ни были.',ref:'Аль-Хадид 57:4'},
+  {ar:'إِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ',tr:'Поистине, Аллах не теряет награды творящих добро.',ref:'Ат-Тауба 9:120'},
+  {ar:'وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ',tr:'Прибегайте к помощи терпения и молитвы.',ref:'Аль-Бакара 2:45'},
+  {ar:'قُلْ إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ',tr:'Скажи: воистину, моя молитва, жертва, жизнь и смерть — для Аллаха.',ref:'Аль-Анам 6:162'},
+];
+
+const HADITHS=[
+  {text:'Поистине, дела оцениваются по намерениям, и каждому — то, что он намеревался.',src:'Бухари, Муслим'},
+  {text:'Улыбка в лицо брату своему — это садака (милостыня).',src:'Тирмизи'},
+  {text:'Кто уверовал в Аллаха и Судный день — пусть говорит благое или молчит.',src:'Бухари, Муслим'},
+  {text:'Не завидуй, не питай ненависти, не отворачивайся — будьте братьями, о рабы Аллаха!',src:'Бухари'},
+  {text:'Самое любимое дело для Аллаха — то, что совершается постоянно, даже если оно невелико.',src:'Бухари, Муслим'},
+  {text:'Никто из вас не уверует по-настоящему, пока не пожелает брату своему того, чего желает себе.',src:'Бухари, Муслим'},
+  {text:'Избегай запретного — станешь самым богобоязненным. Довольствуйся тем, что дал Аллах — станешь самым богатым.',src:'Ибн Маджа'},
+  {text:'Сильный верующий лучше и любимее Аллаху, чем слабый, хотя в обоих — благо.',src:'Муслим'},
+  {text:'Тот, кто указал на благое, получит такую же награду, как и совершивший его.',src:'Муслим'},
+  {text:'Рай находится под ногами матерей.',src:'Насаи, Ахмад'},
+  {text:'Лучший из вас тот, кто изучает Коран и обучает ему других.',src:'Бухари'},
+  {text:'Когда умирает человек, дела его прекращаются, кроме трёх: непрерывной садака, знания и праведного ребёнка.',src:'Муслим'},
+  {text:'Относись к людям так, как хочешь, чтобы они относились к тебе.',src:'Ахмад'},
+  {text:'Мудрое слово — потерянное имущество верующего: где бы он его ни нашёл — он больше всех достоин его.',src:'Тирмизи'},
+  {text:'Поистине, Аллах добр и любит мягкость во всём.',src:'Бухари, Муслим'},
+  {text:'Кто скрывает грехи мусульманина — Аллах скроет его грехи в этом мире и в будущем.',src:'Муслим'},
+  {text:'Щедрый близок к Аллаху, близок к людям, близок к Раю и далёк от Огня.',src:'Тирмизи'},
+  {text:'Верующий не укусит дважды из одной норы.',src:'Бухари, Муслим'},
+  {text:'Не считай ничто из добра малым, даже встречу с братом с улыбкой.',src:'Муслим'},
+  {text:'Кто хочет, чтобы его пропитание увеличилось — пусть поддерживает родственные связи.',src:'Бухари'},
+  {text:'Самое тяжёлое на весах — благой нрав.',src:'Тирмизи'},
+  {text:'Будь в этом мире как странник или путник.',src:'Бухари'},
+  {text:'Остерегайтесь несправедливости, ибо она — мрак в День воскресения.',src:'Муслим'},
+  {text:'Кто верит в Аллаха и Судный день — пусть уважает гостя.',src:'Бухари, Муслим'},
+  {text:'Поистине, ваши тела имеют над вами право.',src:'Бухари'},
+];
+
+const DUAS=[
+  {title:'Дуа перед едой',ar:'بِسْمِ اللهِ',tr:'Бисмилляh — произноси перед каждым приёмом пищи'},
+  {title:'Дуа после еды',ar:'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا',tr:'Альхамдулилляhил-лязи атъамана — хвала Аллаху, накормившему нас'},
+  {title:'Дуа перед сном',ar:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',tr:'Бисмикяллахумма амуту ва ахйа — именем Твоим умираю и оживаю'},
+  {title:'Дуа при выходе из дома',ar:'بِسْمِ اللهِ تَوَكَّلْتُ عَلَى اللهِ',tr:'Бисмилляh тавакяльту аляллаh — именем Аллаха, уповаю на Него'},
+  {title:'Дуа при входе в дом',ar:'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلَجِ',tr:'Аллахумма инни асалюка хайраль-маулажи — прошу Тебя о благе этого входа'},
+  {title:'Дуа перед вхождением в туалет',ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',tr:'Аллахумма инни аузу бика миналь-хубси валь-хабаис — защита от нечисти'},
+];
+
+// ЗИКРЫ
+const ZIKRS=[
+  {id:'subhan',ar:'سُبْحَانَ اللهِ',name:'Субханаллах',target:33},
+  {id:'hamd',ar:'الْحَمْدُ لِلَّهِ',name:'Альхамдулиллях',target:33},
+  {id:'akbar',ar:'اللهُ أَكْبَرُ',name:'Аллаху Акбар',target:33},
+  {id:'istighfar',ar:'أَسْتَغْفِرُ اللهَ',name:'Астагфируллах',target:100},
+  {id:'tahlil',ar:'لَا إِلَٰهَ إِلَّا اللهُ',name:'Ля иляха иллалла',target:100},
+  {id:'salawat',ar:'صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ',name:'Салауат',target:10},
+];
+
+// КАТЕГОРИИ РАСХОДОВ
+const CATS=[
+  {id:'food',icon:'🍔',name:'Еда'},{id:'cafe',icon:'☕',name:'Кафе'},
+  {id:'market',icon:'🛒',name:'Магазин'},{id:'trans',icon:'🚌',name:'Транспорт'},
+  {id:'fuel',icon:'⛽',name:'Бензин'},{id:'health',icon:'💊',name:'Аптека'},
+  {id:'fun',icon:'🎮',name:'Развлечения'},{id:'clothes',icon:'👕',name:'Одежда'},
+  {id:'phone',icon:'📱',name:'Телефон'},{id:'house',icon:'🏠',name:'Дом/быт'},
+  {id:'kids',icon:'👶',name:'Дети'},{id:'other',icon:'📦',name:'Прочее'},
+];
+
+const GOAL_EMOJIS=['🏠','🚗','📱','✈️','💍','🎓','💻','🛋️','👟','🎁','💰','🏋️','🌴','⌚','🎯'];
+
+// ══ СОСТОЯНИЕ ══
+let txs=[],selCat=CATS[0].id,statsPeriod='week';
+let zikrCounts={},tasbihCount=0,tasbihSel=ZIKRS[0].id;
+let goals=[];
+let currentDeposit=null;
+let ayahIdx=0,hadithIdx=0;
+let selGoalEmoji=GOAL_EMOJIS[0];
+
+const EMBEDDED=`__TRANSACTIONS__`;
+
+function loadData(){
+  try{const d=localStorage.getItem('aid_txs');if(d)txs=JSON.parse(d);}catch(e){}
+  try{const z=localStorage.getItem('aid_zikr');if(z)zikrCounts=JSON.parse(z);}catch(e){}
+  try{const t=localStorage.getItem('aid_tab');if(t){const p=JSON.parse(t);tasbihCount=p.c||0;tasbihSel=p.s||ZIKRS[0].id;}}catch(e){}
+  try{const g=localStorage.getItem('aid_goals');if(g)goals=JSON.parse(g);}catch(e){}
+  try{if(EMBEDDED&&EMBEDDED!=='__TRANSACTIONS__'&&!txs.length)txs=JSON.parse(EMBEDDED);}catch(e){}
+}
+function saveData(){try{localStorage.setItem('aid_txs',JSON.stringify(txs));}catch(e){}}
+function saveZikr(){try{localStorage.setItem('aid_zikr',JSON.stringify(zikrCounts));}catch(e){}}
+function saveTab(){try{localStorage.setItem('aid_tab',JSON.stringify({c:tasbihCount,s:tasbihSel}));}catch(e){}}
+function saveGoals(){try{localStorage.setItem('aid_goals',JSON.stringify(goals));}catch(e){}}
+
+function fmt(n){if(n>=1000000)return(n/1000000).toFixed(1)+'М с';if(n>=1000)return(n/1000).toFixed(1)+'К с';return Math.round(n)+' с';}
+function today(){return new Date().toISOString().split('T')[0];}
+function dateStr(d){return new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});}
+function getCat(id){return CATS.find(c=>c.id===id)||CATS[CATS.length-1];}
+function doy(d){const s=new Date(d.getFullYear(),0,0);return Math.floor((d-s)/86400000);}
+function getWB(off){const n=new Date(),dy=n.getDay()||7,m=new Date(n);m.setDate(n.getDate()-dy+1+off*7);m.setHours(0,0,0,0);const s=new Date(m);s.setDate(m.getDate()+6);s.setHours(23,59,59,999);return{start:m,end:s};}
+function getMB(){const n=new Date();return{start:new Date(n.getFullYear(),n.getMonth(),1),end:new Date(n.getFullYear(),n.getMonth()+1,0,23,59,59)};}
+
+function init(){
+  loadData();
+  const n=new Date();
+  document.getElementById('hdate').textContent=n.toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'});
+  document.getElementById('txDate').value=today();
+  ayahIdx=doy(n)%AYAHS.length;
+  hadithIdx=doy(n)%HADITHS.length;
+  renderIslamPage();renderZikrPage();renderCatGrid();renderHome();renderGoals();
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`).classList.add('active');
+  if(name==='home')renderHome();
+  if(name==='stats')renderStats();
+  if(name==='history')renderHistory();
+  if(name==='zikr')renderZikrPage();
+  if(name==='goals')renderGoals();
+}
+
+// ══ ИСЛАМ ══
+function renderIslamPage(){
+  const a=AYAHS[ayahIdx],h=HADITHS[hadithIdx];
+  document.getElementById('quran-arabic').textContent=a.ar;
+  document.getElementById('quran-trans').textContent=a.tr;
+  document.getElementById('quran-ref').textContent='— '+a.ref;
+  document.getElementById('hadith-text').textContent='«'+h.text+'»';
+  document.getElementById('hadith-source').textContent='— '+h.src;
+  document.getElementById('duas-list').innerHTML=DUAS.map(d=>`
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+      <div style="font-size:11px;color:var(--gold);font-weight:700;letter-spacing:0.5px;margin-bottom:6px;">${d.title}</div>
+      <div style="font-size:18px;color:var(--gold2);direction:rtl;text-align:right;margin-bottom:6px;">${d.ar}</div>
+      <div style="font-size:12px;color:var(--text2);">${d.tr}</div>
+    </div>`).join('');
+}
+function nextAyah(){ayahIdx=(ayahIdx+1)%AYAHS.length;renderIslamPage();}
+function prevAyah(){ayahIdx=(ayahIdx-1+AYAHS.length)%AYAHS.length;renderIslamPage();}
+function nextHadith(){hadithIdx=(hadithIdx+1)%HADITHS.length;renderIslamPage();}
+function prevHadith(){hadithIdx=(hadithIdx-1+HADITHS.length)%HADITHS.length;renderIslamPage();}
+
+// ══ ЗИКР ══
+function renderZikrPage(){
+  document.getElementById('tasbihSelect').innerHTML=ZIKRS.map(z=>`<div class="zikr-sel-btn ${tasbihSel===z.id?'active':''}" onclick="setTabZikr('${z.id}')">${z.name}</div>`).join('');
+  const sel=ZIKRS.find(z=>z.id===tasbihSel)||ZIKRS[0];
+  document.getElementById('tasbih-arabic').textContent=sel.ar;
+  document.getElementById('tasbih-name').textContent=sel.name;
+  document.getElementById('tasbih-num').textContent=tasbihCount;
+  document.getElementById('zikrGrid').innerHTML=ZIKRS.map(z=>{
+    const cnt=zikrCounts[z.id]||0,pct=Math.min(100,cnt/z.target*100),done=cnt>=z.target;
+    return`<div class="zikr-card ${done?'done':''}" onclick="tapZikr('${z.id}')">
+      <div class="zikr-arabic">${z.ar}</div>
+      <div class="zikr-name">${z.name}</div>
+      <div class="zikr-counter">${cnt}</div>
+      <div class="zikr-target">/ ${z.target} ${done?'✅':''}</div>
+      <div class="zikr-progress" style="width:${pct}%"></div>
+      <div class="zikr-reset" onclick="event.stopPropagation();resetZikr('${z.id}')">сброс</div>
+    </div>`;}).join('');
+}
+function tapZikr(id){zikrCounts[id]=(zikrCounts[id]||0)+1;const z=ZIKRS.find(x=>x.id===id);if(zikrCounts[id]===z.target)showToast('🤲 '+z.name+' — МашаАллах!','gold');saveZikr();renderZikrPage();}
+function resetZikr(id){zikrCounts[id]=0;saveZikr();renderZikrPage();}
+function setTabZikr(id){tasbihSel=id;saveTab();renderZikrPage();}
+function tapTasbih(){tasbihCount++;document.getElementById('tasbih-num').textContent=tasbihCount;const sel=ZIKRS.find(z=>z.id===tasbihSel);if(tasbihCount%sel.target===0)showToast('🤲 '+tasbihCount+' — МашаАллах!','gold');saveTab();}
+function resetTasbih(){tasbihCount=0;saveTab();document.getElementById('tasbih-num').textContent='0';}
+function undoTasbih(){if(tasbihCount>0){tasbihCount--;saveTab();document.getElementById('tasbih-num').textContent=tasbihCount;}}
+
+// ══ ЦЕЛИ ══
+function renderGoals(){
+  const el=document.getElementById('goalsList');
+  if(!goals.length){el.innerHTML=`<div class="empty"><div class="ei">🎯</div><p>Нет целей. Добавь первую!</p></div>`;return;}
+  el.innerHTML=goals.map((g,i)=>{
+    const pct=Math.min(100,g.saved/g.target*100);
+    const done=g.saved>=g.target;
+    return`<div class="goal-card" onclick="this.classList.toggle('show-del')">
+      <div class="goal-del" onclick="event.stopPropagation();delGoal(${i})">✕</div>
+      <div class="goal-header">
+        <div class="goal-name">${g.emoji} ${g.name}</div>
+        ${done?'<span style="color:var(--green);font-size:12px;font-weight:700;">✅ ЦЕЛЬ ДОСТИГНУТА!</span>':''}
+      </div>
+      <div class="goal-amounts">
+        <div class="goal-saved">${fmt(g.saved)}</div>
+        <div class="goal-target-txt">из ${fmt(g.target)}</div>
+      </div>
+      <div class="goal-bar-track"><div class="goal-bar-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <div class="goal-pct">${pct.toFixed(0)}% выполнено</div>
+        <div style="font-size:11px;color:var(--text2);">Осталось: ${fmt(Math.max(0,g.target-g.saved))}</div>
+      </div>
+      ${!done?`<button class="goal-deposit-btn" onclick="event.stopPropagation();openDeposit(${i})">+ Пополнить</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function openGoalModal(){
+  document.getElementById('goalName').value='';
+  document.getElementById('goalTarget').value='';
+  selGoalEmoji=GOAL_EMOJIS[0];
+  document.getElementById('emojiPicker').innerHTML=GOAL_EMOJIS.map(e=>`
+    <div onclick="selEmoji('${e}')" style="width:40px;height:40px;border-radius:12px;border:2px solid ${e===selGoalEmoji?'var(--green)':'var(--border)'};background:${e===selGoalEmoji?'rgba(34,197,94,0.1)':'var(--surface2)'};display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all 0.15s;" id="em-${e}">${e}</div>`).join('');
+  document.getElementById('goalModal').classList.add('show');
+}
+function closeGoalModal(){document.getElementById('goalModal').classList.remove('show');}
+function selEmoji(e){
+  selGoalEmoji=e;
+  document.querySelectorAll('#emojiPicker>div').forEach(d=>{
+    const isThis=d.textContent===e;
+    d.style.border='2px solid '+(isThis?'var(--green)':'var(--border)');
+    d.style.background=isThis?'rgba(34,197,94,0.1)':'var(--surface2)';
+  });
+}
+function addGoal(){
+  const name=document.getElementById('goalName').value.trim();
+  const target=parseFloat(document.getElementById('goalTarget').value);
+  if(!name){showToast('Введи название!','err');return;}
+  if(!target||target<=0){showToast('Введи сумму!','err');return;}
+  goals.push({name,target,saved:0,emoji:selGoalEmoji});
+  saveGoals();renderGoals();closeGoalModal();showToast('🎯 Цель создана!','ok');
+}
+function delGoal(i){goals.splice(i,1);saveGoals();renderGoals();}
+
+function openDeposit(i){currentDeposit=i;document.getElementById('depositAmt').value='';document.getElementById('depositModal').classList.add('show');}
+function closeDepositModal(){document.getElementById('depositModal').classList.remove('show');currentDeposit=null;}
+function confirmDeposit(){
+  const amt=parseFloat(document.getElementById('depositAmt').value);
+  if(!amt||amt<=0){showToast('Введи сумму!','err');return;}
+  goals[currentDeposit].saved+=amt;
+  saveGoals();renderGoals();closeDepositModal();
+  if(goals[currentDeposit]&&goals[currentDeposit].saved>=goals[currentDeposit].target)
+    showToast('🎉 Цель достигнута! МашаАллах!','gold');
+  else showToast('✅ Пополнено!','ok');
+}
+
+// ══ РАСХОДЫ ══
+function renderCatGrid(){
+  document.getElementById('catGrid').innerHTML=CATS.map(c=>`
+    <div class="quick-cat ${selCat===c.id?'selected':''}" onclick="selCategory('${c.id}')">
+      <div class="qc-icon">${c.icon}</div><div class="qc-name">${c.name}</div>
+    </div>`).join('');
+}
+function selCategory(id){selCat=id;renderCatGrid();}
+function setAmt(n){document.getElementById('amount').value=n;}
+
+function addTx(){
+  const amount=parseFloat(document.getElementById('amount').value);
+  if(!amount||amount<=0){showToast('Введи сумму!','err');return;}
+  const date=document.getElementById('txDate').value;
+  const note=document.getElementById('txNote').value.trim();
+  txs.push({id:Date.now(),cat:selCat,amount,date,note});
+  saveData();document.getElementById('amount').value='';document.getElementById('txNote').value='';
+  showToast('✅ Записано!','ok');renderHome();
+}
+function delTx(id){txs=txs.filter(t=>t.id!==id);saveData();renderHome();renderHistory();showToast('🗑️ Удалено','err');}
+function txHTML(t){
+  const c=getCat(t.cat);
+  return`<div class="tx" onclick="this.classList.toggle('show-del')">
+    <div class="tx-del" onclick="event.stopPropagation();delTx(${t.id})">✕</div>
+    <div class="tx-ico">${c.icon}</div>
+    <div class="tx-info"><div class="tx-cat">${c.name}</div><div class="tx-meta">${dateStr(t.date)}${t.note?' · '+t.note:''}</div></div>
+    <div class="tx-amt">${fmt(t.amount)}</div>
+  </div>`;
+}
+function renderHome(){
+  const td=today(),todTxs=txs.filter(t=>t.date===td),todSum=todTxs.reduce((a,t)=>a+t.amount,0);
+  document.getElementById('home-today').textContent=fmt(todSum);
+  document.getElementById('home-sub').textContent=todTxs.length?todTxs.length+' операций':'Пока ничего';
+  const wb=getWB(0),mb=getMB();
+  const wS=txs.filter(t=>{const d=new Date(t.date);return d>=wb.start&&d<=wb.end;}).reduce((a,t)=>a+t.amount,0);
+  const mS=txs.filter(t=>{const d=new Date(t.date);return d>=mb.start&&d<=mb.end;}).reduce((a,t)=>a+t.amount,0);
+  document.getElementById('home-week').textContent=fmt(wS);
+  document.getElementById('home-month').textContent=fmt(mS);
+  document.getElementById('home-avg').textContent=fmt(mS/(new Date().getDate()||1));
+  const recent=[...txs].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+  document.getElementById('home-recent').innerHTML=recent.length?recent.map(txHTML).join(''):`<div class="empty"><div class="ei">🛍️</div><p>Начни записывать траты</p></div>`;
+}
+
+function switchStats(p){statsPeriod=p;['week','month','all'].forEach(x=>document.getElementById('st-'+x).className='psw-tab'+(x===p?' active':''));renderStats();}
+function renderStats(){
+  let arr,label;
+  if(statsPeriod==='week'){const wb=getWB(0);arr=txs.filter(t=>{const d=new Date(t.date);return d>=wb.start&&d<=wb.end;});label='За эту неделю';}
+  else if(statsPeriod==='month'){const mb=getMB();arr=txs.filter(t=>{const d=new Date(t.date);return d>=mb.start&&d<=mb.end;});label='За этот месяц';}
+  else{arr=txs;label='За всё время';}
+  const total=arr.reduce((a,t)=>a+t.amount,0);
+  document.getElementById('stats-label').textContent=label;
+  document.getElementById('stats-total').textContent=fmt(total);
+  document.getElementById('stats-count').textContent=arr.length+' операций';
+  const sums={};arr.forEach(t=>sums[t.cat]=(sums[t.cat]||0)+t.amount);
+  document.getElementById('stats-cats').innerHTML=Object.entries(sums).sort((a,b)=>b[1]-a[1]).map(([id,sum])=>{
+    const c=getCat(id),pct=total>0?sum/total*100:0;
+    return`<div class="cat-bar-item"><div class="cat-bar-row"><div class="cat-bar-name">${c.icon} ${c.name}</div><div class="cat-bar-val">${fmt(sum)} <span style="color:var(--text2);font-size:10px;">${pct.toFixed(0)}%</span></div></div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%"></div></div></div>`;
+  }).join('')||'<p style="font-size:13px;color:var(--text2)">Нет данных</p>';
+  document.getElementById('stats-top').innerHTML=[...arr].sort((a,b)=>b.amount-a.amount).slice(0,3).map(txHTML).join('')||'<p style="font-size:13px;color:var(--text2)">Нет данных</p>';
+}
+
+function renderHistory(){
+  const cf=document.getElementById('histCat'),prevCat=cf.value||'all';
+  cf.innerHTML='<option value="all">Все категории</option>'+CATS.map(c=>`<option value="${c.id}" ${c.id===prevCat?'selected':''}>${c.icon} ${c.name}</option>`).join('');
+  const mf=document.getElementById('histMonth');
+  const months=new Set(txs.map(t=>t.date.substring(0,7)));
+  const curM=new Date().toISOString().substring(0,7),prevM=mf.value||curM;
+  const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  mf.innerHTML='<option value="all">Все месяцы</option>'+[...months].sort().reverse().map(m=>{const[y,mo]=m.split('-');return`<option value="${m}" ${m===prevM?'selected':''}>${MN[parseInt(mo)-1]} ${y}</option>`;}).join('');
+  let arr=[...txs].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(cf.value!=='all')arr=arr.filter(t=>t.cat===cf.value);
+  if(mf.value!=='all')arr=arr.filter(t=>t.date.startsWith(mf.value));
+  document.getElementById('hist-total').textContent=fmt(arr.reduce((a,t)=>a+t.amount,0));
+  document.getElementById('histList').innerHTML=arr.length?arr.map(txHTML).join(''):`<div class="empty"><div class="ei">📋</div><p>Нет записей</p></div>`;
+}
+
+function exportData(){
+  const allData={txs,goals};
+  if(!txs.length&&!goals.length){showToast('Нет данных!','err');return;}
+  const html=document.documentElement.outerHTML;
+  const newHtml=html.replace(/const EMBEDDED=`[^`]*`/,`const EMBEDDED=\`${JSON.stringify(txs)}\``);
+  const blob=new Blob([newHtml],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  if(/iPad|iPhone|iPod/.test(navigator.userAgent)){window.open(url,'_blank');showToast('📂 Поделиться → Сохранить в Файлы','gold');}
+  else{const a=document.createElement('a');a.href=url;a.download=`aidarkene-${today()}.html`;a.click();URL.revokeObjectURL(url);showToast('✅ Файл сохранён!','ok');}
+}
+function importData(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const content=e.target.result;let loaded=[];
+      if(file.name.endsWith('.json')){const data=JSON.parse(content);loaded=data.transactions||data||[];}
+      else{const match=content.match(/const EMBEDDED=`([^`]*)`/);if(match&&match[1]&&match[1]!=='__TRANSACTIONS__'){loaded=JSON.parse(match[1]);}else{showToast('❌ Данных нет','err');return;}}
+      txs=loaded;saveData();renderHome();renderHistory();showToast('✅ Загружено '+loaded.length+' записей!','ok');
+    }catch(e){showToast('❌ Ошибка файла','err');}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+type;
+  setTimeout(()=>t.className='toast',2400);
+}
+
+init();
+</script>
+</body>
+</html>
